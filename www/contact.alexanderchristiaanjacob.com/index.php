@@ -117,7 +117,7 @@ try{Typekit.load();}catch(e){}
 <form action="https://contact.alexanderchristiaanjacob.com/" method="post">
 <label class="subject"><input name="subject" placeholder="Subject" required></label>
 <label class="from"><input name="from" placeholder="From" required type="email"></label>
-<label class="message"><textarea cols="32" name="body" placeholder="Message" rows="8"></textarea></label>
+<label class="message"><textarea cols="32" name="body" placeholder="Message" rows="8" required></textarea></label>
 <label class="send"><button type="submit">Send</button></label>
 </form>
 </html>
