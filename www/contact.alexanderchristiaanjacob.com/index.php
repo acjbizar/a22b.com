@@ -124,23 +124,75 @@ try{Typekit.load();}catch(e){}
 <?php
 
 break;
-case 'POST':
+    case 'POST':
 
-$to = 'info@alexanderchristiaanjacob.com';
-$from = isset($_POST['from']) ? $_POST['from'] : 'noreply@acjs.net';
-$subject = isset($_POST['subject']) ? $_POST['subject'] : 'message via website';
-$body = isset($_POST['body']) ? $_POST['body'] : '';
-$headers = 'From: ' . $from . "\r\n" .
-    'Reply-To: ' . $from . "\r\n" .
-    'X-Mailer: PHP/' . phpversion();
+        $from = $_POST['from'] ?? null;
+        $subject = $_POST['subject'] ?? null;
+        $body = $_POST['body'] ?? null;
 
-@mail($to, $subject, $body, $headers);
+        // Reject missing fields and non-string values.
+        if (!is_string($from) ||
+                !is_string($subject) ||
+                !is_string($body)) {
+            http_response_code(400);
+            exit('Invalid form submission.');
+        }
 
-unset($_POST);
-header('Location: https://contact.alexanderchristiaanjacob.com/');
-//exit;
+        // Reject control characters in single-line fields.
+        if (preg_match('/[\x00-\x1F\x7F]/', $from) ||
+                preg_match('/[\x00-\x1F\x7F]/', $subject)) {
+            http_response_code(400);
+            exit('Invalid form submission.');
+        }
 
-break;
+        $from = trim($from);
+        $subject = trim($subject);
+        $body = trim($body);
+
+        if (
+                strlen($from) > 254 ||
+                !filter_var($from, FILTER_VALIDATE_EMAIL) ||
+                $subject === '' ||
+                strlen($subject) > 200 ||
+                $body === '' ||
+                strlen($body) > 32768 ||
+                str_contains($body, "\0")
+        ) {
+            http_response_code(400);
+            exit('Invalid form submission.');
+        }
+
+        $to = 'info@alexanderchristiaanjacob.com';
+
+        $headers = [
+                'From' => $to,
+                'MIME-Version' => '1.0',
+                'Content-Type' => 'text/plain; charset=UTF-8',
+                'Content-Transfer-Encoding' => '8bit',
+        ];
+
+        $message = "From: {$from}\r\n";
+        $message .= "Subject: {$subject}\r\n\r\n";
+        $message .= $body;
+
+        if (!mail($to, 'Message via website', $message, $headers)) {
+            http_response_code(503);
+            exit('Unable to send your message. Please try again later.');
+        }
+
+        header(
+                'Location: https://contact.alexanderchristiaanjacob.com/',
+                true,
+                303
+        );
+
+        exit;
+
+    default:
+
+        header('Allow: GET, POST');
+        http_response_code(405);
+        exit;
 endswitch;
 
 
