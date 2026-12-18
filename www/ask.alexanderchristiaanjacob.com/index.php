@@ -122,7 +122,6 @@ class Page extends aThing
         $r .= '<script src="//use.typekit.net/mcl4hff.js"></script>';
         $r .= '<script>';
         $r .= 'try{Typekit.load();}catch(e){}';
-        $r .= build_google_analytics();
         $r .= '</script>';
         $r .= '</head>';
         $r .= '<body>';
@@ -182,25 +181,6 @@ function build_form()
     $f->method = POST;
 
     return $f;
-}
-
-// ACJ 1-5-2013
-function build_google_analytics()
-{
-    $r = <<<JS
-  var _gaq = _gaq || [];
-  _gaq.push(['_setAccount', 'UA-36264471-3']);
-  _gaq.push(['_setDomainName', 'alexanderchristiaanjacob.com']);
-  _gaq.push(['_trackPageview']);
-
-  (function() {
-    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
-    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-  })();
-JS;
-
-    return $r;
 }
 
 // ACJ 1-5-2013
